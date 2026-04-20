@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ZawatSys.MicroLib.Communication</RootNamespace>
+    <AssemblyName>ZawatSys.MicroLib.Communication</AssemblyName>
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <PackageId>ZawatSys.MicroLib.Communication</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>ZawatSys Team</Authors>
+    <Company>ZawatSys</Company>
+    <Product>ZawatSys Communication Domain Library</Product>
+    <Description>Domain and abstraction library for Communication orchestration</Description>
+    <PackageTags>zawatsys;microlib;communication;ddd;cqrs</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="14.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
+    <ProjectReference Include="..\..\ZawatSys.MicroLib.Shared\ZawatSys.MicroLib.Shared.csproj" />
+  </ItemGroup>
+
+</Project>
