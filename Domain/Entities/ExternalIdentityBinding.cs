@@ -108,4 +108,14 @@ public sealed class ExternalIdentityBinding : TenantEntity
         LastResolvedAt = lastResolvedAt;
         MetadataJson = string.IsNullOrWhiteSpace(metadataJson) ? "{}" : metadataJson;
     }
+
+    public void MarkResolved(DateTimeOffset resolvedAt, string? externalDisplayName = null)
+    {
+        LastResolvedAt = resolvedAt;
+
+        if (!string.IsNullOrWhiteSpace(externalDisplayName))
+        {
+            ExternalDisplayName = externalDisplayName.Trim();
+        }
+    }
 }

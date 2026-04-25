@@ -113,4 +113,96 @@ public sealed class ConversationControl : TenantEntity
 
         return IntegrationVersion != expectedVersion;
     }
+
+    public void SetHumanActive(Guid? assignedToUserId, string? assignedQueueCode, string handoffReason, DateTimeOffset occurredAt)
+    {
+        if (!string.Equals(Mode, ModeAiActive, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Conversation can only transition to {ModeHumanActive} from {ModeAiActive}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(handoffReason))
+        {
+            throw new ArgumentException("HandoffReason is required.", nameof(handoffReason));
+        }
+
+        Mode = ModeHumanActive;
+        AssignedToUserId = assignedToUserId;
+        AssignedQueueCode = string.IsNullOrWhiteSpace(assignedQueueCode) ? null : assignedQueueCode.Trim();
+        HandoffReason = handoffReason.Trim();
+        PauseReason = null;
+        LastTakenOverAt = occurredAt;
+        LastHumanActivityAt = occurredAt;
+    }
+
+    public void SetAiPaused(string pauseReason, DateTimeOffset occurredAt)
+    {
+        if (!string.Equals(Mode, ModeAiActive, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Conversation can only transition to {ModeAiPaused} from {ModeAiActive}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(pauseReason))
+        {
+            throw new ArgumentException("PauseReason is required.", nameof(pauseReason));
+        }
+
+        Mode = ModeAiPaused;
+        PauseReason = pauseReason.Trim();
+        LastAIActivityAt = occurredAt;
+    }
+
+    public void SetAiActive(string resumeReason, DateTimeOffset occurredAt)
+    {
+        if (!string.Equals(Mode, ModeAiPaused, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Conversation can only transition to {ModeAiActive} from {ModeAiPaused}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(resumeReason))
+        {
+            throw new ArgumentException("ResumeReason is required.", nameof(resumeReason));
+        }
+
+        Mode = ModeAiActive;
+        PauseReason = null;
+        LastResumedAt = occurredAt;
+        LastAIActivityAt = occurredAt;
+    }
+
+    public void ReleaseToAiPaused(string releaseReason, DateTimeOffset occurredAt)
+    {
+        if (!string.Equals(Mode, ModeHumanActive, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Conversation can only transition to {ModeAiPaused} from {ModeHumanActive}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(releaseReason))
+        {
+            throw new ArgumentException("ReleaseReason is required.", nameof(releaseReason));
+        }
+
+        Mode = ModeAiPaused;
+        AssignedToUserId = null;
+        AssignedQueueCode = null;
+        PauseReason = releaseReason.Trim();
+        LastHumanActivityAt = occurredAt;
+    }
+
+    public void ReassignHumanOwner(Guid assignedToUserId, string? assignedQueueCode, DateTimeOffset occurredAt)
+    {
+        if (!string.Equals(Mode, ModeHumanActive, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"Conversation can only be reassigned while in {ModeHumanActive} mode.");
+        }
+
+        if (assignedToUserId == Guid.Empty)
+        {
+            throw new ArgumentException("AssignedToUserId is required.", nameof(assignedToUserId));
+        }
+
+        AssignedToUserId = assignedToUserId;
+        AssignedQueueCode = string.IsNullOrWhiteSpace(assignedQueueCode) ? null : assignedQueueCode.Trim();
+        LastHumanActivityAt = occurredAt;
+    }
 }

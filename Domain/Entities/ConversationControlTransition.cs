@@ -8,8 +8,6 @@ public sealed class ConversationControlTransition : TenantEntity
     public const string ModeAiActive = "AI_ACTIVE";
     public const string ModeHumanActive = "HUMAN_ACTIVE";
     public const string ModeAiPaused = "AI_PAUSED";
-    public const string ModeResolved = "RESOLVED";
-
     public const string TriggeredByTypeUser = "USER";
     public const string TriggeredByTypeHuman = "HUMAN";
     public const string TriggeredByTypeAi = "AI";
@@ -17,7 +15,7 @@ public sealed class ConversationControlTransition : TenantEntity
     public const string TriggeredByTypePolicy = "POLICY";
 
     private static readonly ReadOnlyCollection<string> AllowedModes =
-        new([ModeAiActive, ModeHumanActive, ModeAiPaused, ModeResolved]);
+        new([ModeAiActive, ModeHumanActive, ModeAiPaused]);
 
     private static readonly ReadOnlyCollection<string> AllowedTriggeredByTypes =
         new([TriggeredByTypeUser, TriggeredByTypeHuman, TriggeredByTypeAi, TriggeredByTypeSystem, TriggeredByTypePolicy]);

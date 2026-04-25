@@ -162,4 +162,14 @@ public sealed class ConversationMessage : TenantEntity
         OccurredAt = occurredAt;
         ProcessedAt = processedAt;
     }
+
+    public void RecordProviderMessageId(string providerMessageId)
+    {
+        if (string.IsNullOrWhiteSpace(providerMessageId))
+        {
+            throw new ArgumentException("ProviderMessageId is required.", nameof(providerMessageId));
+        }
+
+        ProviderMessageId = providerMessageId.Trim();
+    }
 }

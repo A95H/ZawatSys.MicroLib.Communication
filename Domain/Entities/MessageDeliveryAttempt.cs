@@ -129,4 +129,65 @@ public sealed class MessageDeliveryAttempt : TenantEntity
 
         return TerminalDeliveryStatuses.Contains(status.Trim(), StringComparer.Ordinal);
     }
+
+    public void RecordProviderSendResult(
+        string deliveryStatus,
+        DateTimeOffset attemptedAt,
+        string? providerMessageId = null,
+        int? httpStatusCode = null,
+        string? errorCode = null,
+        string? errorMessageRedacted = null,
+        DateTimeOffset? nextRetryAt = null,
+        DateTimeOffset? finalizedAt = null,
+        bool isFinal = false,
+        string? metadataJson = null)
+    {
+        var normalizedDeliveryStatus = deliveryStatus?.Trim();
+        if (string.IsNullOrWhiteSpace(normalizedDeliveryStatus))
+        {
+            throw new ArgumentException("DeliveryStatus is required.", nameof(deliveryStatus));
+        }
+
+        if (!AllowedDeliveryStatuses.Contains(normalizedDeliveryStatus, StringComparer.Ordinal))
+        {
+            throw new ArgumentOutOfRangeException(nameof(deliveryStatus), $"DeliveryStatus must be one of: {string.Join(", ", AllowedDeliveryStatuses)}.");
+        }
+
+        if (isFinal && finalizedAt is null)
+        {
+            throw new ArgumentException("FinalizedAt is required when IsFinal is true.", nameof(finalizedAt));
+        }
+
+        if (!isFinal && finalizedAt is not null)
+        {
+            throw new ArgumentException("FinalizedAt must be null when IsFinal is false.", nameof(finalizedAt));
+        }
+
+        DeliveryStatus = normalizedDeliveryStatus;
+        AttemptedAt = attemptedAt;
+        ProviderMessageId = string.IsNullOrWhiteSpace(providerMessageId) ? null : providerMessageId.Trim();
+        HttpStatusCode = httpStatusCode;
+        ErrorCode = string.IsNullOrWhiteSpace(errorCode) ? null : errorCode.Trim();
+        ErrorMessageRedacted = string.IsNullOrWhiteSpace(errorMessageRedacted) ? null : errorMessageRedacted.Trim();
+        NextRetryAt = nextRetryAt;
+        FinalizedAt = finalizedAt;
+        IsFinal = isFinal;
+
+        if (!string.IsNullOrWhiteSpace(metadataJson))
+        {
+            MetadataJson = metadataJson;
+        }
+    }
+
+    public void FinalizeRetryScheduling(DateTimeOffset finalizedAt, string? metadataJson = null)
+    {
+        NextRetryAt = null;
+        FinalizedAt = finalizedAt;
+        IsFinal = true;
+
+        if (!string.IsNullOrWhiteSpace(metadataJson))
+        {
+            MetadataJson = metadataJson;
+        }
+    }
 }

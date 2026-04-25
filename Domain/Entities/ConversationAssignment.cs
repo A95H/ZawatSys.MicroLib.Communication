@@ -85,4 +85,21 @@ public sealed class ConversationAssignment : TenantEntity
         ReleaseReason = string.IsNullOrWhiteSpace(releaseReason) ? null : releaseReason.Trim();
         IsActive = isActive;
     }
+
+    public void Release(DateTimeOffset releasedAt, string releaseReason)
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(releaseReason))
+        {
+            throw new ArgumentException("ReleaseReason is required.", nameof(releaseReason));
+        }
+
+        ReleasedAt = releasedAt;
+        ReleaseReason = releaseReason.Trim();
+        IsActive = false;
+    }
 }
