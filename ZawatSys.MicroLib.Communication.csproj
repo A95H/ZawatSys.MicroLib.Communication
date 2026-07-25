@@ -8,7 +8,7 @@
     <AssemblyName>ZawatSys.MicroLib.Communication</AssemblyName>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageId>ZawatSys.MicroLib.Communication</PackageId>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <Authors>ZawatSys Team</Authors>
     <Company>ZawatSys</Company>
     <Product>ZawatSys Communication Domain Library</Product>
@@ -17,8 +17,7 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="ZawatSys.MicroLib.Shared" Version="1.0.7" />
-		<PackageReference Include="ZawatSys.Logging" Version="1.0.0" />
+		<ProjectReference Include="..\..\ZawatSys.MicroLib.Shared\ZawatSys.MicroLib.Shared.csproj" />
 	</ItemGroup>
 
   <ItemGroup>
